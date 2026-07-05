@@ -56,8 +56,8 @@ MARKETS = {
 }
 
 BUY_TARGET_PRICE   = 0.50   # what we hope to pay
-BUY_CEILING_PRICE  = 0.52   # max we're willing to pay — this is the actual limit price used
-BUY_TIMEOUT_SEC    = 2.0    # cancel the buy attempt if unfilled after this long
+BUY_CEILING_PRICE  = 0.54   # max we're willing to pay — this is the actual limit price used
+BUY_TIMEOUT_SEC    = 3.0    # cancel the buy attempt if unfilled after this long
 
 PROFIT_MARGIN      = 0.05   # sell as soon as (current bid) >= (actual buy price) + this margin.
                               # Relative to YOUR entry, not a fixed absolute price — if you buy at
