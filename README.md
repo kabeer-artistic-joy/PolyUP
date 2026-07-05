@@ -1,1 +1,1 @@
-# PolyDown Bot - 5Min Alwasy DOWN
+# PolyUP UP - 5Min Alwasy UP
