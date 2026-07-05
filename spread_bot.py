@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-Polymarket Down-Spread Scalper Bot
+Polymarket Up-Only Scalper Bot
 ====================================
-Buys DOWN unconditionally at the instant every 5-minute window opens — no
+Buys UP unconditionally at the instant every 5-minute window opens — no
 delta, no momentum, no magnitude check, no observation period. Just:
 
-    Buy DOWN as cheaply as possible (target 50c, ceiling 52c) within 2
+    Buy UP as cheaply as possible (target 50c, ceiling 52c) within 2
     seconds of window open. Sell as soon as the price reaches 55c. If that
     never happens, exit for whatever is available in the closing seconds
     rather than hold to resolution.
 
 This is a SPREAD/VOLATILITY play, not a directional one — it does not care
-which side (Up or Down) ultimately wins. It only cares whether the DOWN price
+which side (Up or Down) ultimately wins. It only cares whether the UP price
 touches 55c at some point during the window before you're forced to exit.
 
 IMPORTANT — read before running live:
   A loss in this bot is NOT bounded the way a directionally-confirmed entry
-  would be. If DOWN never reaches 55c during the window, this bot force-exits
+  would be. If UP never reaches 55c during the window, this bot force-exits
   in the final FORCE_EXIT_SECONDS at whatever price is available — which
   could be far below your buy price. A single bad window can cost close to
   your full stake. Run --dry-run for a meaningful sample before --live.
@@ -204,7 +204,7 @@ class SpreadBot:
             self._init_client()
 
         log("=" * 70)
-        log(f"Down-Only Scalper | {self.mode_str.upper()} | ${amount:.2f}/trade | bot_name={self.bot_name}")
+        log(f"Up-Only Scalper | {self.mode_str.upper()} | ${amount:.2f}/trade | bot_name={self.bot_name}")
         log(f"Buy: target ${BUY_TARGET_PRICE} ceiling ${BUY_CEILING_PRICE} timeout {BUY_TIMEOUT_SEC}s")
         log(f"Sell trigger: entry price + ${PROFIT_MARGIN} margin | force-exit last {FORCE_EXIT_SECONDS_LEFT}s")
         log(f"Trade log: {self.logger.path}")
@@ -229,9 +229,9 @@ class SpreadBot:
     # ── BUY PHASE ────────────────────────────────────────────────────────────
 
     def _attempt_buy(self, market: dict, window_open_time: float) -> dict:
-        """Attempt to buy DOWN at up to BUY_CEILING_PRICE within BUY_TIMEOUT_SEC of window open."""
+        """Attempt to buy UP at up to BUY_CEILING_PRICE within BUY_TIMEOUT_SEC of window open."""
         crypto = market["crypto"]
-        token  = market["down_token"]
+        token  = market["up_token"]
 
         if self.dry_run:
             deadline = window_open_time + BUY_TIMEOUT_SEC
@@ -319,9 +319,9 @@ class SpreadBot:
     # ── SELL PHASE ───────────────────────────────────────────────────────────
 
     def _watch_for_sell(self, market: dict, buy_info: dict, window_open_time: float) -> dict:
-        """After a successful buy, watch for the DOWN price to reach buy_price + PROFIT_MARGIN."""
+        """After a successful buy, watch for the UP price to reach buy_price + PROFIT_MARGIN."""
         crypto      = market["crypto"]
-        token       = market["down_token"]
+        token       = market["up_token"]
         close_ts    = market["close_ts"]
         buy_price   = buy_info["price"]
         shares      = buy_info["shares"]
@@ -532,7 +532,7 @@ class SpreadBot:
 # ─── ENTRY POINT ─────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Polymarket Down-Only Scalper Bot")
+    parser = argparse.ArgumentParser(description="Polymarket Up-Only Scalper Bot")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="Observe real order book data, place no real orders")
     mode.add_argument("--live", action="store_true", help="Place real orders with real funds")
